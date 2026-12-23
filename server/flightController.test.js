@@ -94,9 +94,9 @@ describe('Flight Controller Functions', function () {
 
   it('#fcSendComputerStatus()', async function () {
     const MiB = 1024 * 1024
-    sinon.stub(si, 'currentLoad').resolves({ cpus: [{ load: 12.4 }, { load: 80.6 }] })
-    sinon.stub(si, 'mem').resolves({ active: 512 * MiB, total: 4096 * MiB })
-    sinon.stub(si, 'cpuTemperature').resolves({ main: 55, cores: [] })
+    sinon.stub(si, 'currentLoad').get(() => sinon.stub().resolves({ cpus: [{ load: 12.4 }, { load: 80.6 }] }))
+    sinon.stub(si, 'mem').get(() => sinon.stub().resolves({ active: 512 * MiB, total: 4096 * MiB }))
+    sinon.stub(si, 'cpuTemperature').get(() => sinon.stub().resolves({ main: 55, cores: [] }))
     sinon.stub(fs.promises, 'statfs').resolves({ blocks: 1000, bfree: 250, bsize: MiB })
     let sent = null
     const FC = { m: { sendOnboardComputerStatus: (status) => { sent = status } } }
@@ -114,9 +114,9 @@ describe('Flight Controller Functions', function () {
   })
 
   it('#fcSendComputerStatusMissingSensors()', async function () {
-    sinon.stub(si, 'currentLoad').resolves({ cpus: [{ load: 5 }] })
-    sinon.stub(si, 'mem').resolves({ active: 0, total: 0 })
-    sinon.stub(si, 'cpuTemperature').resolves({ main: null, cores: [] })
+    sinon.stub(si, 'currentLoad').get(() => sinon.stub().resolves({ cpus: [{ load: 5 }] }))
+    sinon.stub(si, 'mem').get(() => sinon.stub().resolves({ active: 0, total: 0 }))
+    sinon.stub(si, 'cpuTemperature').get(() => sinon.stub().resolves({ main: null, cores: [] }))
     sinon.stub(fs.promises, 'statfs').rejects(new Error('no disk'))
     let sent = null
     const FC = { m: { sendOnboardComputerStatus: (status) => { sent = status } } }
