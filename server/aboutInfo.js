@@ -1,10 +1,11 @@
 const process = require('process')
-const { exec, spawn, execSync } = require('child_process')
+const fs = require('fs')
+const { exec, execSync } = require('child_process')
 const si = require('systeminformation')
 
 function getSoftwareInfo (callback) {
   // get the OS, Node.js and Rpanion-server versions
-  si.osInfo(function (data) {
+  si.osInfo().then(data => {
     const swstring = '' + data.distro + ' - ' + data.release + ' (' + data.codename + ')'
     let rpanionVersion = process.env.npm_package_version
     if (process.env.NODE_ENV !== 'development') {
@@ -21,7 +22,7 @@ function getSoftwareInfo (callback) {
 function getDiskInfo (callback) {
   // get the used and total disk space (in Gb) of root "/"
   // callback is (totalsize, usedsize, percentUsed, err)
-  si.fsSize(function (data) {
+  si.fsSize().then(data => {
     for (const disk of data) {
       if (disk.mount === '/') {
         return callback((disk.size / (1024 * 1024 * 1024)).toFixed(2), (disk.used / (1024 * 1024 * 1024)).toFixed(2), disk.use, null)
@@ -100,17 +101,16 @@ function getHardwareInfo (callback) {
       sysData = execSync('cat /proc/cpuinfo | awk \'/Model/ {print substr($0, index($0,$3))}\'').toString()
     }
     // get Pi HAT data, if it exists
-    exec('cat /proc/device-tree/hat/product && printf "\n" && cat /proc/device-tree/hat/vendor && printf "\n" && cat /proc/device-tree/hat/product_ver', (error, stdout) => {
-      if (!error && stdout.split('\n').length === 3) {
+    if (fs.existsSync('/proc/device-tree/hat/product')) {
+      const stdout = execSync('cat /proc/device-tree/hat/product && printf "\n" && cat /proc/device-tree/hat/vendor && printf "\n" && cat /proc/device-tree/hat/product_ver').toString()
+      if (stdout.split('\n').length === 3) {
         const items = stdout.split('\n')
         hatData.product = items[0]
         hatData.vendor = items[1]
         hatData.version = items[2]
-      } else {
-        console.log(error)
       }
-      return callback((data.mem.total / (1024 * 1024 * 1024)).toFixed(2), CPUString, hatData, sysData, null)
-    })
+    }
+    return callback((data.mem.total / (1024 * 1024 * 1024)).toFixed(2), CPUString, hatData, sysData, null)
   })
 }
 
