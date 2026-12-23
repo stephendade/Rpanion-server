@@ -37,9 +37,9 @@ const { check, validationResult } = require('express-validator')
 const crypto = require('crypto');
 
 // set up rate limiter: maximum of fifty requests per minute
-const RateLimit = require('express-rate-limit')
+const { rateLimit } = require('express-rate-limit')
 const pppConnection = require('./pppConnection.js')
-const limiter = RateLimit({
+const limiter = rateLimit({
   windowMs: 1 * 60 * 1000, // 1 minute
   max: 50
 })
