@@ -7,6 +7,10 @@ import basePage from './basePage.jsx';
 
 import './css/styles.css';
 
+const modifiedTime = new Intl.DateTimeFormat(undefined, {
+  year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
+})
+
 class LoggerPage extends basePage {
   constructor (props, useSocketIO = true) {
     super(props, useSocketIO)
@@ -68,7 +72,7 @@ class LoggerPage extends basePage {
         <tr key={log.key}>
           <td><a href={baseUrl + "/logdownload/" + log.key} download={log.name}>{log.key}</a></td>
           <td>{log.size} KB</td>
-          <td>{log.modified}</td>
+          <td>{modifiedTime.format(log.modified)}</td>
         </tr>
       )
     });
@@ -78,16 +82,14 @@ class LoggerPage extends basePage {
   renderMediaTableData(logfilelist) {
     // clone the list and sort with newest first
     const baseUrl = window.location.origin;
-    const sorted = [...logfilelist].sort((a, b) => {
-      return new Date(b.modified) - new Date(a.modified);
-    });
+    const sorted = [...logfilelist].sort((a, b) => b.modified - a.modified);
 
     return sorted.map((log) => {
       return (
         <tr key={log.key}>
           <td><a href={baseUrl + "/media/" + log.key} download={log.name}>{log.key}</a></td>
           <td>{log.size} KB</td>
-          <td>{log.modified}</td>
+          <td>{modifiedTime.format(log.modified)}</td>
         </tr>
       )
     });
