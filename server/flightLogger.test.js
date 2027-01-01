@@ -65,10 +65,14 @@ describe('Logging Functions', function () {
     }
 
     // create a fake log
-    fs.writeFileSync(Path.join(logpaths.flightsLogsDir, 'flight.tlog'), Buffer.from('tést'))
+    const file = Path.join(logpaths.flightsLogsDir, 'flight.tlog')
+    fs.writeFileSync(file, Buffer.from('tést'))
+    const modified = new Date('2024-05-08T07:20:00Z')
+    fs.utimesSync(file, modified, modified)
 
     Lgr.getLogs(function (err, tlogs, binlogs, kmzlogs, mediafiles) {
       assert.equal(tlogs.length, 1)
+      assert.strictEqual(tlogs[0].modified, modified.getTime())
       assert.equal(binlogs.length, 0)
       assert.equal(kmzlogs.length, 0)
       assert.equal(mediafiles.length, 0)

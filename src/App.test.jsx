@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { createRoot } from 'react-dom/client'
 import React from 'react'
-import { describe, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
+import { renderToStaticMarkup } from 'react-dom/server'
 
 import About from './about.jsx'
 import Home from './home.jsx'
@@ -56,6 +57,27 @@ describe('#apptest()', function () {
     const root = createRoot(div)
     root.render(<LogBrowser />)
     root.unmount()
+  })
+
+  test('log and media tables use local time and sort media by timestamp', function () {
+    const mtimeMs = Date.parse('2024-05-08T07:20:00Z')
+    const file = { key: 'first', modified: mtimeMs }
+    const newer = { ...file, key: 'second', modified: mtimeMs + 1000 }
+    const local = new Date(mtimeMs).toLocaleString(undefined, {
+      year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
+    })
+    const logs = LogBrowser.prototype.renderLogTableData([file])
+    const media = LogBrowser.prototype.renderMediaTableData([file, newer])
+    expect(renderToStaticMarkup(logs)).toContain(local)
+    expect(renderToStaticMarkup(media)).toContain(local)
+    expect(media.map(row => row.key)).toEqual(['second', 'first'])
+  })
+
+  test('media sort preserves fractional milliseconds and the Unix epoch', function () {
+    const files = [{ key: 'early', modified: 0 }, { key: 'late', modified: 0.5 }]
+    const media = LogBrowser.prototype.renderMediaTableData(files)
+    expect(media.map(row => row.key)).toEqual(['late', 'early'])
+    expect(files[0].key).toBe('early')
   })
 
   test('ntrip page renders without crashing', function () {

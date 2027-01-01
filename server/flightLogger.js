@@ -105,15 +105,13 @@ class flightLogger {
       files.forEach((file) => {
         const filePath = path.join(currentDir, file)
         const fileStat = fs.lstatSync(filePath)
-        const filemTime = new Date(fileStat.mtimeMs)
 
         if (fileStat.isDirectory()) {
           // Recursively scan subdirectories
           scanDirectory(filePath)
         } else if (extensions.some(ext => filePath.toLowerCase().endsWith(ext.toLowerCase()))) {
           const relpath = path.relative(topFolder, filePath)
-          const mTime = filemTime.toLocaleString(undefined, { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })
-          fileList.push({ key: relpath, name: path.basename(filePath), modified: mTime, size: Math.round(fileStat.size / 1024) })
+          fileList.push({ key: relpath, name: path.basename(filePath), modified: fileStat.mtimeMs, size: Math.round(fileStat.size / 1024) })
         }
       })
     }
